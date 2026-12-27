@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.pytest_cache/
+# данные скачиваются командой python -m src.data
+data/raw/*
+data/processed/*
+!data/**/.gitkeep
+.env
+.streamlit/secrets.toml
+~$*
