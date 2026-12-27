@@ -80,7 +80,7 @@ def plot_simpson(t):
     ax.axvline(0, color=MUTED, lw=1)
     ax.set_yticks(y, [f"{s} (n={a}+{b})" for s, a, b in zip(t["сегмент"], t["n1"], t["n2"])])
     ax.invert_yaxis()
-    ax.set(title="Волатильность после падения цены меди относительно волатильности после роста",
+    ax.set(title="Волатильность: после падения меди против роста",
            xlabel="разница, % (точка) и 95% доверительный интервал (линия)")
     ax.grid(axis="y", visible=False)
     return fig
