@@ -129,6 +129,9 @@ def validate(df: pd.DataFrame) -> None:
 
 
 def load() -> pd.DataFrame:
+    """Очищенные данные. При первом запуске сама скачивает и чистит их."""
+    if not (c.PROCESSED / "prices.csv").exists():
+        main()
     return pd.read_csv(c.PROCESSED / "prices.csv", parse_dates=["date"])
 
 
