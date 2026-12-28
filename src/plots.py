@@ -95,3 +95,49 @@ def draw_all(df, tables):
     for name, fig in figures.items():
         fig.savefig(c.FIGURES / f"{name}.png")
         plt.close(fig)
+
+
+def plot_forecast(p):
+    fig, ax = plt.subplots(figsize=(9, 3.8), layout="constrained")
+    ax.plot(p.index, p["fact"] * 100, color=MUTED, lw=1.2, label="факт")
+    ax.plot(p.index, p["model"] * 100, color=BLUE, lw=1.6, label="модель")
+    ax.plot(p.index, p["rule"] * 100, color=ORANGE, lw=1.2, label="правило")
+    ax.set(title="Прогноз и факт на отложенном периоде", ylabel="% годовых", ylim=(0, None))
+    ax.legend(frameon=False)
+    return fig
+
+
+def plot_errors(t):
+    t = t[t["срез"] == "год"]
+    fig, ax = plt.subplots(figsize=(9, 3.8), layout="constrained")
+    x = np.arange(len(t))
+    for shift, col, color, name in [(-0.2, "MAE правила", ORANGE, "правило"),
+                                    (0.2, "MAE модели", BLUE, "модель")]:
+        bars = ax.bar(x + shift, t[col] * 100, width=0.37, color=color, label=name)
+        ax.bar_label(bars, fmt="%.1f", fontsize=8, padding=2)
+    ax.set_xticks(x, t["группа"])
+    ax.set(title="Средняя ошибка по годам", ylabel="процентных пунктов")
+    ax.grid(axis="x", visible=False)
+    ax.legend(frameon=False)
+    return fig
+
+
+def plot_importance(t):
+    fig, ax = plt.subplots(figsize=(9, 3.8), layout="constrained")
+    ax.barh(t["признак"], t["рост MAE"] * 100, xerr=t["разброс"] * 100, color=BLUE,
+            height=0.65, error_kw={"ecolor": MUTED})
+    ax.axvline(0, color=MUTED, lw=1)
+    ax.invert_yaxis()
+    ax.set(title="Насколько растёт ошибка, если перемешать признак",
+           xlabel="процентных пунктов")
+    ax.grid(axis="y", visible=False)
+    return fig
+
+
+def draw_models(p, errors, importance):
+    c.FIGURES.mkdir(parents=True, exist_ok=True)
+    figures = {"06_forecast": plot_forecast(p), "07_errors": plot_errors(errors),
+               "08_importance": plot_importance(importance)}
+    for name, fig in figures.items():
+        fig.savefig(c.FIGURES / f"{name}.png")
+        plt.close(fig)
